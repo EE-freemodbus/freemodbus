@@ -69,16 +69,24 @@ xMBUtilSetBits( UCHAR * ucByteBuf, USHORT usBitOffset, UCHAR ucNBits,
     usMask = ( USHORT )( ( 1 << ( USHORT ) ucNBits ) - 1 );
     usMask <<= usBitOffset - usByteOffset * BITS_UCHAR;
 
-    /* copy bits into temporary storage. */
+    /* copy bits into temporary storage. Only touch the following byte if
+     * the bit field actually extends into it, otherwise we would access
+     * memory past the end of the caller's buffer. */
     usWordBuf = ucByteBuf[usByteOffset];
-    usWordBuf |= ucByteBuf[usByteOffset + 1] << BITS_UCHAR;
+    if( ( usNPreBits + ucNBits ) > BITS_UCHAR )
+    {
+        usWordBuf |= ucByteBuf[usByteOffset + 1] << BITS_UCHAR;
+    }
 
     /* Zero out bit field bits and then or value bits into them. */
     usWordBuf = ( USHORT )( ( usWordBuf & ( ~usMask ) ) | usValue );
 
     /* move bits back into storage */
     ucByteBuf[usByteOffset] = ( UCHAR )( usWordBuf & 0xFF );
-    ucByteBuf[usByteOffset + 1] = ( UCHAR )( usWordBuf >> BITS_UCHAR );
+    if( ( usNPreBits + ucNBits ) > BITS_UCHAR )
+    {
+        ucByteBuf[usByteOffset + 1] = ( UCHAR )( usWordBuf >> BITS_UCHAR );
+    }
 }
 
 UCHAR
@@ -99,9 +107,13 @@ xMBUtilGetBits( UCHAR * ucByteBuf, USHORT usBitOffset, UCHAR ucNBits )
     /* Prepare a mask for setting the new bits. */
     usMask = ( USHORT )( ( 1 << ( USHORT ) ucNBits ) - 1 );
 
-    /* copy bits into temporary storage. */
+    /* copy bits into temporary storage. Only read the following byte if
+     * the bit field actually extends into it. */
     usWordBuf = ucByteBuf[usByteOffset];
-    usWordBuf |= ucByteBuf[usByteOffset + 1] << BITS_UCHAR;
+    if( ( usNPreBits + ucNBits ) > BITS_UCHAR )
+    {
+        usWordBuf |= ucByteBuf[usByteOffset + 1] << BITS_UCHAR;
+    }
 
     /* throw away unneeded bits. */
     usWordBuf >>= usNPreBits;
