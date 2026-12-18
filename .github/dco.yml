@@ -1,0 +1,11 @@
+# Configuration for the DCO GitHub App (https://github.com/apps/dco).
+#
+# By default the app requires a valid Signed-off-by line on every commit
+# (bots and merge commits excluded), including commits by organization
+# members. Do NOT add "require: members: false" here: that would exempt
+# organization members from the check.
+
+# Allow a contributor who forgot to sign off to fix it with a follow-up
+# signed-off commit, without having to rebase their branch.
+allowRemediationCommits:
+  individual: true
